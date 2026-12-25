@@ -1,8 +1,3 @@
-/*
- * Клиент сетевой службы daytime (UDP, RFC 867).
- * Использование: ./daytime_client <host> [port]
- * По умолчанию порт 13.
- */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,8 +25,8 @@ int main(int argc, char *argv[])
 
     struct addrinfo hints, *res = NULL;
     memset(&hints, 0, sizeof(hints));
-    hints.ai_family   = AF_UNSPEC;   /* IPv4 или IPv6 */
-    hints.ai_socktype = SOCK_DGRAM;  /* UDP */
+    hints.ai_family   = AF_UNSPEC;   
+    hints.ai_socktype = SOCK_DGRAM;  
     hints.ai_protocol = IPPROTO_UDP;
 
     int rc = getaddrinfo(host, port, &hints, &res);
@@ -47,11 +42,11 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    /* Устанавливаем таймаут на приём, чтобы не ждать бесконечно */
+ 
     struct timeval tv = { .tv_sec = 5, .tv_usec = 0 };
     setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
-    /* Отправляем пустой датаграм (1 байт) — типичный запрос к daytime */
+
     const char request = '\0';
     ssize_t sent = sendto(sockfd, &request, 1, 0,
                           res->ai_addr, res->ai_addrlen);
@@ -77,7 +72,6 @@ int main(int argc, char *argv[])
 
     buf[n] = '\0';
 
-    /* Печатаем адрес ответившего сервера */
     char hoststr[NI_MAXHOST], servstr[NI_MAXSERV];
     if (getnameinfo((struct sockaddr *)&from, from_len,
                     hoststr, sizeof(hoststr),

@@ -1,9 +1,5 @@
 /*
  * Клиент сетевой службы echo (TCP, RFC 862).
- * Использование:
- *   ./echo_client <host> [port]              — интерактивный режим
- *   ./echo_client <host> [port] "сообщение"  — отправить строку и получить эхо
- * По умолчанию порт 7.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +20,7 @@ static int connect_to(const char *host, const char *port)
     struct addrinfo hints, *res = NULL, *p = NULL;
     memset(&hints, 0, sizeof(hints));
     hints.ai_family   = AF_UNSPEC;
-    hints.ai_socktype = SOCK_STREAM; /* TCP */
+    hints.ai_socktype = SOCK_STREAM; 
     hints.ai_protocol = IPPROTO_TCP;
 
     int rc = getaddrinfo(host, port, &hints, &res);
@@ -38,7 +34,7 @@ static int connect_to(const char *host, const char *port)
         sockfd = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
         if (sockfd < 0) continue;
         if (connect(sockfd, p->ai_addr, p->ai_addrlen) == 0)
-            break;               /* успешно подключились */
+            break;              
         close(sockfd);
         sockfd = -1;
     }
@@ -64,7 +60,7 @@ int main(int argc, char *argv[])
     const char *message = NULL;
 
     if (argc >= 3) {
-        /* Если 3-й аргумент — число, считаем его портом, иначе сообщением */
+
         char *end = NULL;
         long val = strtol(argv[2], &end, 10);
         if (*end == '\0' && val > 0 && val < 65536 && argc == 3) {
@@ -87,7 +83,7 @@ int main(int argc, char *argv[])
     ssize_t n;
 
     if (message != NULL) {
-        /* Однократная отправка сообщения */
+
         size_t len = strlen(message);
         if (send(sockfd, message, len, 0) < 0) {
             perror("send");
@@ -99,7 +95,7 @@ int main(int argc, char *argv[])
         if (n < 0) perror("recv");
         printf("\n");
     } else {
-        /* Интерактивный режим: строки со stdin -> сервер -> stdout */
+
         printf("Введите строки (Ctrl+D — выход):\n");
         while (fgets(buf, sizeof(buf), stdin) != NULL) {
             size_t len = strlen(buf);
